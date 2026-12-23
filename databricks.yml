@@ -1,0 +1,32 @@
+bundle:
+  name: enigma
+
+resources:
+  experiments:
+    iris:
+      name: /Users/${workspace.current_user.userName}/enigma-iris
+  jobs:
+    iris_pipeline:
+      name: enigma-iris-pipeline
+      parameters:
+        - name: experiment
+          default: ${resources.experiments.iris.name}
+      tasks:
+        - task_key: collect
+          notebook_task:
+            notebook_path: ./notebooks/01_collect.ipynb
+        - task_key: prepare
+          depends_on:
+            - task_key: collect
+          notebook_task:
+            notebook_path: ./notebooks/02_prepare.ipynb
+        - task_key: train
+          depends_on:
+            - task_key: prepare
+          notebook_task:
+            notebook_path: ./notebooks/03_train.ipynb
+        - task_key: score
+          depends_on:
+            - task_key: train
+          notebook_task:
+            notebook_path: ./notebooks/04_score.ipynb

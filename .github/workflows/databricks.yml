@@ -1,0 +1,46 @@
+name: Run Iris on Databricks
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: enigma-iris
+  cancel-in-progress: false
+
+jobs:
+  pipeline:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check workspace configuration
+        env:
+          HOST: ${{ secrets.DATABRICKS_HOST }}
+          TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+        run: |
+          if [[ -z "$HOST" || -z "$TOKEN" ]]; then
+            echo "::error::Add DATABRICKS_HOST and DATABRICKS_TOKEN in repository Actions secrets, then rerun."
+            exit 1
+          fi
+
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - uses: databricks/setup-cli@29d6ef6fff8633171b332ddf59dcf0989cb3c42f
+        with:
+          version: '1.33.0'
+
+      - name: Validate, deploy and wait for the Iris job
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+        run: |
+          databricks bundle validate
+          databricks bundle deploy --auto-approve
+          databricks bundle run iris_pipeline

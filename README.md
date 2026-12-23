@@ -7,7 +7,18 @@ The bundle defines a serverless Lakeflow Job named enigma-iris-pipeline. Run the
 3. Tune standardized logistic regression with five-fold cross-validation. Save the report and publish the fitted pipeline to MLflow if test accuracy reaches 85%.
 4. Reload the model and write predictions.csv with species and confidence to the same MLflow run.
 
-## Run in Databricks
+## GitHub Actions setup
+
+Under GitHub repository Settings → Secrets and variables → Actions, create two repository secrets.
+
+- `DATABRICKS_HOST` is the workspace URL including https:// and no page path or query string.
+- `DATABRICKS_TOKEN` is a workspace access token with permission to deploy the bundle and run serverless jobs. Keep it out of source files and logs.
+
+Open Actions → Run Iris on Databricks → Run workflow and select main. Subsequent pushes to main also trigger deployment and execution. Missing secrets stop the workflow before deployment. Replace expired tokens in GitHub.
+
+The workflow deploys its own copy of the notebooks. The separate workspace Git folder can still require a pull. Follow execution in GitHub Actions and in Databricks Jobs & Pipelines → enigma-iris-pipeline. Runs use workspace compute quota.
+
+## Manual deployment
 
 Git synchronization makes the source available. If your integration does not already deploy and trigger bundles, run these commands from a synchronized checkout with an authenticated Databricks CLI and access to serverless notebook compute.
 

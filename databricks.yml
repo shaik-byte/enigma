@@ -11,6 +11,8 @@ resources:
       parameters:
         - name: experiment
           default: ${resources.experiments.iris.name}
+        - name: registered_model
+          default: workspace.default.enigma_iris
       tasks:
         - task_key: collect
           notebook_task:
@@ -30,3 +32,14 @@ resources:
             - task_key: train
           notebook_task:
             notebook_path: ./notebooks/04_score.ipynb
+        - task_key: register
+          depends_on:
+            - task_key: score
+          notebook_task:
+            notebook_path: ./notebooks/05_register.py
+        - task_key: deploy
+          timeout_seconds: 2400
+          depends_on:
+            - task_key: register
+          notebook_task:
+            notebook_path: ./notebooks/06_deploy.py

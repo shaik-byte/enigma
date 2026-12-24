@@ -20,7 +20,7 @@ try:
     current = api.get(endpoint)
 except NotFound:
     deployment = api.create(
-        name=endpoint, config=EndpointCoreConfigInput(served_entities=entities)
+        name=endpoint, config=EndpointCoreConfigInput(name=endpoint, served_entities=entities)
     )
 else:
     existing = current.config.served_entities or []
